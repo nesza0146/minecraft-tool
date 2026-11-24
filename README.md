@@ -35,7 +35,7 @@ Run `npm run build` to create the static site in `dist/`. Use `npm run preview` 
 Run `npm run data` to refresh the Mojang manifest and regenerate the registry files against the pinned PrismarineJS release and version-tagged mcmeta registry reports. A local manifest and directory of downloaded reports can also be passed to the script for repeatable offline generation. Review changed source mappings and record any newly missing registries. Check release notes for command changes, update capability flags and serializers, add boundary fixtures and verify commands against the relevant server builds before declaring support for a new syntax era.
 
 - [Mojang Java release manifest](https://piston-meta.mojang.com/mc/game/version_manifest_v2.json)
-- [PrismarineJS minecraft-data](https://github.com/PrismarineJS/minecraft-data) provides the historical registry and metadata data under its MIT license.
+- [PrismarineJS minecraft-data](https://github.com/PrismarineJS/minecraft-data) provides the historical registry and metadata data through the pinned MIT-declared npm package.
 - [misode/mcmeta](https://github.com/misode/mcmeta) provides version-tagged Mojang registry reports for releases missing from the pinned dependency. Identifier-only releases use a conservative quantity bound and require explicit unsafe levels where enchantment limits are unavailable.
 - [Minecraft Wiki banner data](https://minecraft.wiki/w/Banner), [Java 1.20.5 notes](https://www.minecraft.net/en-us/article/minecraft-java-edition-1-20-5), and [Java 1.21.5 notes](https://www.minecraft.net/en-us/article/minecraft-java-edition-1-21-5) document relevant serialization boundaries.
 - Banner masks are cropped from Mojang's Java 1.21.5 entity banner textures as mirrored in [minecraft-assets](https://github.com/InventivetalentDev/minecraft-assets/tree/1.21.5/assets/minecraft/textures/entity/banner). Minecraft assets are property of their respective owners. See the [Minecraft Usage Guidelines](https://www.minecraft.net/en-us/usage-guidelines).
@@ -57,7 +57,7 @@ npx playwright install chromium --with-deps
 npm run test:e2e
 ```
 
-Unit fixtures check legacy item variants, modern syntax boundaries, command tokenization, banner layering, color output and coordinate math. Playwright covers keyboard search, persistence, opt-in storage, key editors, representative viewport widths and axe scans. The browser suite targets Chromium. No server execution, full cross-browser certification, Lighthouse audit or manual screen-reader conformance review has been completed.
+Unit fixtures check legacy item variants, modern syntax boundaries, command tokenization, banner layering, color output and coordinate math. Playwright covers keyboard search, persistence, opt-in storage, key editors, representative viewport widths and axe scans. The current build passed 10 unit checks and 15 Chromium browser tests, including viewport checks from 320px to 1920px and axe scans of the overview and Item Generator. No server execution, full cross-browser certification, Lighthouse audit or manual screen-reader conformance review has been completed.
 
 Accessibility uses semantic forms, native dialogs, visible focus, keyboard layer ordering, a high-contrast theme and mobile touch targets. Automated checking cannot establish WCAG conformance.
 
