@@ -201,3 +201,21 @@ test("banner artwork renders to a PNG download", async ({ page }) => {
   expect(image.suggestedFilename()).toBe("craftsyntax-banner.png");
   expect(await image.failure()).toBeNull();
 });
+
+test("banner picker shows actual masks and edits layers visually", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("navigation").getByRole("button", { name: "Banner Studio" }).click();
+  await page.getByText("New banner pattern", { exact: true }).click();
+  await page.getByRole("textbox", { name: "Search new banner patterns" }).fill("creeper");
+  const choice = page.getByRole("group", { name: "New banner pattern" }).getByRole("button", { name: "creeper", exact: true });
+  await expect(choice.locator(".pattern-mask")).toHaveCSS("mask-image", /data:image\/png;base64,/);
+  await choice.click();
+  await page.getByRole("button", { name: "Add banner layer" }).click();
+  await expect(page.getByLabel("Generated output", { exact: true })).toContainText("minecraft:creeper");
+  await page.getByText("Layer 1 pattern", { exact: true }).click();
+  await page.getByRole("group", { name: "Layer 1 pattern" }).getByRole("button", { name: "skull", exact: true }).click();
+  await expect(page.getByLabel("Generated output", { exact: true })).toContainText("minecraft:skull");
+  await page.getByLabel("Minecraft Java version").selectOption("1.7.10");
+  await expect(page.getByText("No matching patterns for this version.").first()).toBeVisible();
+  await expect(page.getByRole("button", { name: "Add banner layer" })).toBeDisabled();
+});

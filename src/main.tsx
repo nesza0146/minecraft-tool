@@ -8,6 +8,7 @@ import {
   useRef,
   useState,
   type ReactNode,
+  type CSSProperties,
 } from "react";
 import { createRoot } from "react-dom/client";
 import {
@@ -59,7 +60,7 @@ import {
   type Tool,
 } from "./workspace";
 import { CheckField, Panel, TextField } from "./ui";
-import { MinecraftTexture, textureKey } from "./textures";
+import { MinecraftTexture, textureKey, textureSource } from "./textures";
 import "./styles.css";
 
 const Editor = lazy(() => import("./editors"));
@@ -691,6 +692,12 @@ function App() {
 
   return (
     <div
+      style={{
+        "--terrain-texture": `url("${textureSource("stone", version, "block")}")`,
+        "--wood-texture": `url("${textureSource("oak_planks", version, "block")}")`,
+        "--soil-texture": `url("${textureSource("dirt", version, "block")}")`,
+        "--grass-texture": `url("${textureSource("green_wool", version, "block")}")`,
+      } as CSSProperties}
       className={`app ${collapsed ? "compact" : ""} ${focus ? "focused" : ""} ${highContrast ? "high-contrast" : ""}`}
     >
       <a className="skip" href="#content">
@@ -703,7 +710,7 @@ function App() {
           aria-label="CraftSyntax workspace"
         >
           <span className="brand-icon">
-            <Terminal size={20} />
+            <MinecraftTexture id="crafting_table" version={version} size={26} kind="block" />
           </span>
           <span>
             CraftSyntax<small>JAVA EDITION TOOLKIT</small>

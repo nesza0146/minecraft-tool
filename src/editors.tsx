@@ -415,6 +415,58 @@ function ItemEditor({
   );
 }
 
+const bannerMasks: Record<string, string> = masks;
+
+function BannerPatternThumbnail({ pattern, base, dye }: {
+  pattern: string;
+  base: string;
+  dye: string;
+}) {
+  const mask = bannerMasks[pattern];
+  return (
+    <span className="pattern-thumbnail" aria-hidden="true" style={{ backgroundColor: base === dye ? (base === "#f9fffe" ? "#1d1d21" : "#f9fffe") : base }}>
+      {mask && <span className="pattern-mask" style={{
+        backgroundColor: dye,
+        maskImage: `url(${mask})`,
+      }} />}
+    </span>
+  );
+}
+
+function BannerPatternPicker({ title, value, available, base, dye, change }: {
+  title: string;
+  value: string;
+  available: string[];
+  base: string;
+  dye: string;
+  change: (pattern: string) => void;
+}) {
+  const [query, setQuery] = useState("");
+  const filtered = available.filter((pattern) =>
+    label(pattern).includes(query.trim().toLowerCase().replaceAll("_", " ")),
+  );
+  return (
+    <details className="pattern-picker">
+      <summary>
+        <BannerPatternThumbnail pattern={value} base={base} dye={dye} />
+        <span><strong>{title}</strong><small>{label(value)}{!available.includes(value) && " · unavailable"}</small></span>
+      </summary>
+      <TextField label={`Search ${title.toLowerCase()}s`} value={query} change={setQuery} />
+      <div className="pattern-grid" role="group" aria-label={title}>
+        {filtered.map((pattern) => (
+          <button type="button" key={pattern} aria-pressed={value === pattern}
+            aria-label={label(pattern)} title={label(pattern)}
+            onClick={() => change(pattern)}>
+            <BannerPatternThumbnail pattern={pattern} base={base} dye={dye} />
+            <span>{label(pattern)}</span>
+          </button>
+        ))}
+      </div>
+      {!filtered.length && <p className="note">No matching patterns for this version.</p>}
+    </details>
+  );
+}
+
 function BannerEditor({ state, update, version, registry }: EditorProps) {
   const config = { ...defaultBanner, ...state } as Banner;
   const [pattern, setPattern] = useState("stripe_bottom");
@@ -473,20 +525,14 @@ function BannerEditor({ state, update, version, registry }: EditorProps) {
     }
   }
   const available = patterns
-    .filter(([, , boundary]) => atLeast(version, boundary ?? "1.8"))
+    .filter(([id, , boundary]) =>
+      atLeast(version, boundary ?? "1.8") &&
+      Object.hasOwn(bannerMasks, id) &&
+      (!registry?.banners.length || registry.banners.some((row) => row[0] === id)),
+    )
     .map(([id]) => id as string);
   const shown = config.layers.filter((layer) => layer.visible);
-  const result = evaluate(() =>
-    bannerCommand(
-      config,
-      version,
-      registry?.banners.length
-        ? available.filter((id) =>
-            registry.banners.some((row) => row[0] === id),
-          )
-        : available,
-    ),
-  );
+  const result = evaluate(() => bannerCommand(config, version, available));
   const replace = (i: number, patch: Partial<Banner["layers"][number]>) =>
     update({
       layers: config.layers.map((layer, index) =>
@@ -529,15 +575,9 @@ function BannerEditor({ state, update, version, registry }: EditorProps) {
           value={config.target}
           change={(value) => update({ target: value })}
         />
-        <Field label="New banner pattern">
-          <select value={pattern} onChange={(e) => setPattern(e.target.value)}>
-            {available.map((key) => (
-              <option key={key} value={key}>
-                {label(key)}
-              </option>
-            ))}
-          </select>
-        </Field>
+        <BannerPatternPicker title="New banner pattern" value={pattern}
+          available={available} base={dyeColor(config.base)} dye={dyeColor("lime")}
+          change={setPattern} />
         <div className="actions">
           <button
             disabled={
@@ -587,23 +627,9 @@ function BannerEditor({ state, update, version, registry }: EditorProps) {
             }}
           >
             <legend>Layer {i + 1}</legend>
-            <Field label="Pattern">
-              <select
-                value={layer.pattern}
-                onChange={(e) => replace(i, { pattern: e.target.value })}
-              >
-                {!available.includes(layer.pattern) && (
-                  <option value={layer.pattern}>
-                    {label(layer.pattern)} · unavailable
-                  </option>
-                )}
-                {available.map((key) => (
-                  <option key={key} value={key}>
-                    {label(key)}
-                  </option>
-                ))}
-              </select>
-            </Field>
+            <BannerPatternPicker title={`Layer ${i + 1} pattern`} value={layer.pattern}
+              available={available} base={dyeColor(config.base)} dye={dyeColor(layer.dye)}
+              change={(pattern) => replace(i, { pattern })} />
             <Field label="Layer dye">
               <select
                 value={layer.dye}
