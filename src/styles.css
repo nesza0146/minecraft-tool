@@ -1076,8 +1076,8 @@ dialog::backdrop {
 .minecraft-texture {
   display: inline-block;
   flex: none;
-  object-fit: cover;
-  object-position: top;
+  object-fit: contain;
+  object-position: center;
   image-rendering: pixelated;
   vertical-align: middle;
 }

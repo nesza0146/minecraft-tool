@@ -219,3 +219,22 @@ test("banner picker shows actual masks and edits layers visually", async ({ page
   await expect(page.getByText("No matching patterns for this version.").first()).toBeVisible();
   await expect(page.getByRole("button", { name: "Add banner layer" })).toBeDisabled();
 });
+
+test("item preview displays the selected Minecraft weapon sprite", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Open Item Generator" }).click();
+  const item = page.getByLabel("Item identifier");
+  const sprite = page.locator(".slot img");
+  await expect(sprite).toHaveAttribute("alt", "diamond sword");
+  const original = await sprite.getAttribute("src");
+  await item.fill("copper_sword");
+  await expect(sprite).toHaveAttribute("alt", "copper sword");
+  await expect(sprite).not.toHaveAttribute("src", original!);
+  await item.fill("netherite_spear");
+  await expect(sprite).toHaveAttribute("alt", "netherite spear");
+  await page.getByLabel("Minecraft Java version").selectOption("1.7.10");
+  await expect(page.locator(".slot .minecraft-texture-missing")).toBeVisible();
+  await item.fill("diamond_sword");
+  await expect(sprite).toHaveAttribute("alt", "diamond sword");
+  await expect(sprite).not.toHaveAttribute("src", original!);
+});
