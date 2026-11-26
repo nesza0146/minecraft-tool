@@ -5,13 +5,12 @@ import {
   Box,
   CopyPlus,
   Download,
-  Flag,
   Plus,
   Sparkles,
-  Sword,
   Trash2,
 } from "lucide-react";
 import masks from "./banner-masks.json";
+import { MinecraftTexture, textureKey } from "./textures";
 import {
   bannerCommand,
   defaultBanner,
@@ -155,6 +154,14 @@ function ItemEditor({
             autoComplete="off"
           />
         </Field>
+        <div className="item-texture-results" aria-label="Item suggestions">
+          {matches.slice(0, 8).map(([id, name]) => (
+            <button type="button" key={id} aria-pressed={config.item === id} onClick={() => change("item")(id)}>
+              <MinecraftTexture id={textureKey(id, version, registry)} version={version} size={22} />
+              <span>{name}</span>
+            </button>
+          ))}
+        </div>
         <datalist id="items">
           {matches.map(([id, name]) => (
             <option key={id} value={id}>
@@ -259,7 +266,7 @@ function ItemEditor({
                 (config.glint || enchantments.length ? "enchanted" : "")
               }
             >
-              <Sword size={29} />
+              <MinecraftTexture id={textureKey(config.item, version, registry, Number(config.metadata))} version={version} size={34} decorative={false} />
               <span>{config.count}</span>
             </div>
             <div className="tooltip">
@@ -288,7 +295,7 @@ function ItemEditor({
             </div>
           </div>
           <p className="note">
-            Tooltip text preview uses an illustrative inventory icon.
+            Item artwork uses locally bundled Minecraft textures. Unsupported textures are marked with a dash.
           </p>
         </Panel>
         <Panel title="Enchantments">
@@ -697,7 +704,7 @@ function BannerEditor({ state, update, version, registry }: EditorProps) {
           {exportStatus}
         </p>
         <p className="note">
-          <Flag size={15} /> {shown.length} visible layers. Survival banner
+          <MinecraftTexture id="white_wool" version={version} size={16} /> {shown.length} visible layers. Survival banner
           crafting normally allows up to six layers.
         </p>
       </Panel>
@@ -1043,6 +1050,7 @@ function CommandEditor({
 function RegistryEditor({
   state,
   update,
+  version,
   registry,
   registryError,
 }: EditorProps) {
@@ -1115,7 +1123,7 @@ function RegistryEditor({
                   <td>
                     <code>{id}</code>
                   </td>
-                  <td>{name}</td>
+                  <td><div className="registry-name">{(kind === "items" || kind === "blocks") && <MinecraftTexture id={kind === "items" ? textureKey(id, version, registry) : id} kind={kind === "blocks" ? "block" : "item"} version={version} size={22} />}{name}</div></td>
                   <td>{legacyId ?? "—"}</td>
                   <td>
                     <button

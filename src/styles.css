@@ -1071,3 +1071,35 @@ dialog::backdrop {
     display: none;
   }
 }
+
+/* Local Minecraft artwork */
+.minecraft-texture {
+  display: inline-block;
+  flex: none;
+  object-fit: cover;
+  object-position: top;
+  image-rendering: pixelated;
+  vertical-align: middle;
+}
+.minecraft-texture-missing {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  color: var(--muted);
+}
+.item-texture-results {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+  gap: 6px;
+  margin: 0 0 10px;
+}
+.item-texture-results:empty { display: none; }
+.item-texture-results button {
+  justify-content: flex-start;
+  min-width: 0;
+  text-align: left;
+  font-size: 12px;
+}
+.item-texture-results button span { overflow-wrap: anywhere; }
+.registry-name { display: flex; align-items: center; gap: 8px; }
+.slot > .minecraft-texture-missing { position: static; font: inherit; color: var(--muted); }

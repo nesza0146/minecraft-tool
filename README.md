@@ -74,3 +74,7 @@ Accessibility uses semantic forms, native dialogs, visible focus, keyboard layer
 ## Add a tool
 
 Define the editor's inputs and serialization outside React, document version boundaries in the engine, and add regression fixtures. Register the tool and its icon in `src/main.tsx`, include its editor in `src/editors.tsx`, and extend the persisted state parser in `src/workspace.ts`. Keep plugin-only formats explicit and scope advertised support to verified behavior.
+
+### Minecraft item and block artwork
+
+The included PNG textures are taken from Java 1.7.10 (legacy) and Java 1.21.5 (modern) assets mirrored by [InventivetalentDev/minecraft-assets](https://github.com/InventivetalentDev/minecraft-assets). They are bundled locally as data URLs, so previews and item searches do not contact external image hosts. Coverage is limited to the included assets; an unavailable texture is represented by a dash. Patch-specific visual changes and complete model rendering are not implemented. Minecraft artwork belongs to its respective owners.

@@ -240,3 +240,17 @@ test("versioned project import validates nested editor state", async () => {
     /Invalid or unsupported/,
   );
 });
+
+test("Minecraft artwork follows the legacy and modern eras and item metadata", async () => {
+  const { textureKey, textureSource } = await import("../src/textures.tsx");
+  const oldSword = textureSource("diamond_sword", "1.7.10");
+  const modernSword = textureSource("minecraft:diamond_sword", "1.21.5");
+  assert.match(oldSword ?? "", /^data:image\/png;base64,/);
+  assert.match(modernSword ?? "", /^data:image\/png;base64,/);
+  assert.notEqual(oldSword, modernSword);
+  assert.equal(textureKey("35", "1.7.10", registry("1.7.10"), 14), "red_wool");
+  assert.match(textureSource("red_wool", "1.7.10") ?? "", /^data:image\/png;base64,/);
+  assert.notEqual(textureSource("red_wool", "1.7.10"), textureSource("white_wool", "1.7.10"));
+  assert.equal(textureSource("unknown_item", "1.21.5"), undefined);
+  assert.equal(textureSource("../../example", "1.21.5"), undefined);
+});
