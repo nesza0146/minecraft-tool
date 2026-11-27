@@ -8,6 +8,7 @@ import {
   useRef,
   useState,
   type ReactNode,
+  type CSSProperties,
 } from "react";
 import { createRoot } from "react-dom/client";
 import {
@@ -59,6 +60,7 @@ import {
   type Tool,
 } from "./workspace";
 import { CheckField, Panel, TextField } from "./ui";
+import { MinecraftTexture, textureKey, textureSource } from "./textures";
 import "./styles.css";
 
 const Editor = lazy(() => import("./editors"));
@@ -157,6 +159,25 @@ const tools: ToolInfo[] = [
       "Build selectors with version-aware distance and limit arguments.",
   },
 ];
+const toolTextures: Record<Tool, string> = {
+  "item": "diamond_sword",
+  "banner": "white_wool",
+  "text": "book",
+  "tellraw": "paper",
+  "title": "name_tag",
+  "registry": "bookshelf",
+  "converter": "command_block",
+  "validator": "enchanted_book",
+  "coordinates": "compass",
+  "color": "redstone",
+  "selector": "bow",
+  "json": "writable_book"
+};
+
+function ToolTexture({ tool, version, size = 18 }: { tool: Tool; version: string; size?: number }) {
+  return <MinecraftTexture id={toolTextures[tool]} version={version} size={size} />;
+}
+
 const groups = [...new Set(tools.map((tool) => tool.group))];
 const toolInfo = (id: string) => tools.find((tool) => tool.id === id);
 const repo = "https://github.com/nesza0146/minecraft-tool";
@@ -576,19 +597,19 @@ function App() {
     ...tools.map((entry) => ({
       name: entry.title,
       detail: entry.group,
-      Icon: entry.icon,
+      icon: <ToolTexture tool={entry.id} version={version} />,
       action: () => changeScreen(entry.id),
     })),
     ...saved.map((entry) => ({
       name: entry.name,
       detail: "Saved project",
-      Icon: FolderOpen,
+      icon: <FolderOpen size={17} />,
       action: () => loadProject(entry),
     })),
     {
       name: "Settings and privacy",
       detail: "Workspace",
-      Icon: Settings2,
+      icon: <Settings2 size={17} />,
       action: () => changeScreen("settings"),
     },
     ...(query.trim().length >= 2
@@ -598,7 +619,7 @@ function App() {
           .map(([id, name]) => ({
             name,
             detail: "Item · " + id,
-            Icon: Sword,
+            icon: <MinecraftTexture id={textureKey(id, version, registry)} version={version} size={20} />,
             action: () => {
               changeScreen("item");
               setWork((previous) => ({
@@ -619,7 +640,7 @@ function App() {
       title={collapsed ? title : undefined}
       onClick={() => changeScreen(destination)}
     >
-      <Icon size={17} />
+      {toolInfo(destination) ? <ToolTexture tool={destination as Tool} version={version} /> : <Icon size={17} />}
       <span>{title}</span>
     </button>
   );
@@ -671,6 +692,12 @@ function App() {
 
   return (
     <div
+      style={{
+        "--terrain-texture": `url("${textureSource("stone", version, "block")}")`,
+        "--wood-texture": `url("${textureSource("oak_planks", version, "block")}")`,
+        "--soil-texture": `url("${textureSource("dirt", version, "block")}")`,
+        "--grass-texture": `url("${textureSource("green_wool", version, "block")}")`,
+      } as CSSProperties}
       className={`app ${collapsed ? "compact" : ""} ${focus ? "focused" : ""} ${highContrast ? "high-contrast" : ""}`}
     >
       <a className="skip" href="#content">
@@ -683,7 +710,7 @@ function App() {
           aria-label="CraftSyntax workspace"
         >
           <span className="brand-icon">
-            <Terminal size={20} />
+            <MinecraftTexture id="crafting_table" version={version} size={26} kind="block" />
           </span>
           <span>
             CraftSyntax<small>JAVA EDITION TOOLKIT</small>
@@ -794,7 +821,7 @@ function App() {
               </div>
               <section className="launch">
                 <div className="launch-icon">
-                  <Sword size={30} />
+                  <ToolTexture tool="item" version={version} size={32} />
                 </div>
                 <div>
                   <h2>Item Generator</h2>
@@ -824,7 +851,7 @@ function App() {
                           onClick={() => changeScreen(entry.id)}
                         >
                           <span className="tool-icon">
-                            <entry.icon size={18} />
+                            <ToolTexture tool={entry.id} version={version} size={22} />
                           </span>
                           <span>
                             <strong>{entry.title}</strong>
@@ -845,7 +872,7 @@ function App() {
                           onClick={() => changeScreen(entry.id)}
                         >
                           <span className="tool-icon">
-                            <entry.icon size={18} />
+                            <ToolTexture tool={entry.id} version={version} size={22} />
                           </span>
                           <span>
                             <strong>{entry.title}</strong>
@@ -898,7 +925,7 @@ function App() {
               <div className="page-heading">
                 <div>
                   <div className="breadcrumb-label">
-                    <info.icon size={14} /> {info.group.toUpperCase()}
+                    <ToolTexture tool={info.id} version={version} size={16} /> {info.group.toUpperCase()}
                   </div>
                   <h1>{info.title}</h1>
                   <p>{info.description}</p>
@@ -1129,7 +1156,7 @@ function App() {
             />
             <div className="search-results">
               {searchResults.length ? (
-                searchResults.map(({ name, detail, Icon, action }, i) => (
+                searchResults.map(({ name, detail, icon, action }, i) => (
                   <button
                     id={"palette-result-" + i}
                     key={detail + ":" + name}
@@ -1139,7 +1166,7 @@ function App() {
                       setDialog(null);
                     }}
                   >
-                    <Icon size={17} />
+                    {icon}
                     <span>
                       {name}
                       <small>{detail}</small>

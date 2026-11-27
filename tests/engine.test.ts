@@ -240,3 +240,36 @@ test("versioned project import validates nested editor state", async () => {
     /Invalid or unsupported/,
   );
 });
+
+test("Minecraft artwork follows the legacy and modern eras and item metadata", async () => {
+  const { textureKey, textureSource } = await import("../src/textures.tsx");
+  const oldSword = textureSource("diamond_sword", "1.7.10");
+  const modernSword = textureSource("minecraft:diamond_sword", "1.21.5");
+  assert.match(oldSword ?? "", /^data:image\/png;base64,/);
+  assert.match(modernSword ?? "", /^data:image\/png;base64,/);
+  assert.notEqual(oldSword, modernSword);
+  assert.equal(textureKey("35", "1.7.10", registry("1.7.10"), 14), "red_wool");
+  assert.match(textureSource("red_wool", "1.7.10") ?? "", /^data:image\/png;base64,/);
+  assert.notEqual(textureSource("red_wool", "1.7.10"), textureSource("white_wool", "1.7.10"));
+  assert.equal(textureSource("unknown_item", "1.21.5"), undefined);
+  assert.equal(textureSource("../../example", "1.21.5"), undefined);
+});
+
+test("actual weapon sprites cover modern and legacy materials", async () => {
+  const { textureSource, textureKey } = await import("../src/textures.tsx");
+  for (const material of ["wooden", "stone", "iron", "golden", "diamond"]) {
+    for (const tool of ["sword", "axe"]) {
+      const key = material + "_" + tool;
+      for (const version of ["1.7.10", "1.8.9", "1.12.2", "1.13", "1.14", "1.16.5", "1.21.5", "26.3"]) {
+        assert.match(textureSource(key, version) ?? "", /^data:image\/png;base64,/, key + " " + version);
+      }
+    }
+  }
+  for (const weapon of ["bow", "crossbow", "trident", "mace", "netherite_sword", "copper_sword", "copper_axe", "diamond_spear", "copper_spear", "netherite_spear"]) {
+    assert.match(textureSource(weapon, "26.3") ?? "", /^data:image\/png;base64,/, weapon);
+  }
+  assert.equal(textureSource("copper_sword", "1.21.5"), undefined);
+  assert.equal(textureSource("diamond_spear", "1.21.9"), undefined);
+  assert.equal(textureKey("mace", "1.7.10", registry("1.7.10")), "");
+  assert.notEqual(textureSource("diamond_sword", "26.3"), textureSource("iron_sword", "26.3"));
+});
