@@ -63,6 +63,86 @@ export type EditorProps = {
   registryError: string;
 };
 const label = (value: string) => value.replaceAll("_", " ");
+type Palette = readonly (readonly [string, string])[];
+
+function ColorSwatch({ hex }: { hex: string }) {
+  return <span className="color-swatch" style={{ backgroundColor: hex }} aria-hidden="true" />;
+}
+
+function ColorPalette({ title, palette, value, change }: {
+  title: string;
+  palette: Palette;
+  value: string;
+  change: (value: string) => void;
+}) {
+  const selected = palette.find(([name]) => name === value);
+  return (
+    <fieldset className="color-palette">
+      <legend>{title}</legend>
+      <div className="color-palette-grid">
+        {palette.map(([name, hex]) => (
+          <button
+            key={name}
+            type="button"
+            aria-label={label(name)}
+            aria-pressed={name === value}
+            title={label(name)}
+            onClick={() => change(name)}
+          >
+            <ColorSwatch hex={hex} />
+          </button>
+        ))}
+      </div>
+      {selected && <span className="color-selection">{label(selected[0])} · {selected[1].toUpperCase()}</span>}
+    </fieldset>
+  );
+}
+
+function toHex(value: string) {
+  const hex = value.trim().replace(/^#/, "");
+  return /^[a-f0-9]{6}$/i.test(hex) ? "#" + hex.toLowerCase() : "";
+}
+
+function HexColor({ title, value, change }: {
+  title: string;
+  value: string;
+  change: (value: string) => void;
+}) {
+  const [draft, setDraft] = useState<{ forValue: string; text: string }>();
+  const hex = toHex(value) || colors.find(([name]) => name === value)?.[1];
+  const pending = draft?.forValue === value ? draft.text : undefined;
+  function choose(hex: string) {
+    setDraft(undefined);
+    change(hex);
+  }
+  return (
+    <div className="hex-color">
+      <Field label={title}>
+        <input
+          type="color"
+          value={hex ?? "#ffffff"}
+          onChange={(e) => choose(e.target.value)}
+        />
+      </Field>
+      <Field label={title + " HEX"}>
+        <input
+          value={pending ?? (toHex(value) ? hex : "")}
+          placeholder="#RRGGBB"
+          spellCheck={false}
+          aria-invalid={Boolean(pending)}
+          onBlur={() => setDraft(undefined)}
+          onChange={(e) => {
+            const next = toHex(e.target.value);
+            if (next) choose(next);
+            else setDraft({ forValue: value, text: e.target.value });
+          }}
+        />
+      </Field>
+      {pending && <p className="note">Enter six HEX digits, for example #55FF55.</p>}
+    </div>
+  );
+}
+
 function PreviewText({ segments }: { segments: Segment[] }) {
   return (
     <>
@@ -554,22 +634,11 @@ function BannerEditor({ state, update, version, registry }: EditorProps) {
   }
   const dyeColor = (dye: string) =>
     dyes.find(([key]) => key === dye)?.[1] ?? "#ffffff";
-  const options = dyes.map(([key]) => (
-    <option key={key} value={key}>
-      {label(key)}
-    </option>
-  ));
   return (
     <EditorColumns>
       <Panel title="Banner layers">
-        <Field label="Base dye">
-          <select
-            value={config.base}
-            onChange={(e) => update({ base: e.target.value })}
-          >
-            {options}
-          </select>
-        </Field>
+        <ColorPalette title="Base dye" palette={dyes} value={config.base} change={(base) => update({ base })} />
+        <p className="note">Minecraft banners use the 16 in-game dyes.</p>
         <TextField
           label="Target player"
           value={config.target}
@@ -630,14 +699,7 @@ function BannerEditor({ state, update, version, registry }: EditorProps) {
             <BannerPatternPicker title={`Layer ${i + 1} pattern`} value={layer.pattern}
               available={available} base={dyeColor(config.base)} dye={dyeColor(layer.dye)}
               change={(pattern) => replace(i, { pattern })} />
-            <Field label="Layer dye">
-              <select
-                value={layer.dye}
-                onChange={(e) => replace(i, { dye: e.target.value })}
-              >
-                {options}
-              </select>
-            </Field>
+            <ColorPalette title={`Layer ${i + 1} dye`} palette={dyes} value={layer.dye} change={(dye) => replace(i, { dye })} />
             <CheckField
               label="Show banner layer"
               checked={layer.visible}
@@ -774,6 +836,17 @@ function TextEditor({ state, update, tool, version }: EditorProps) {
     return { segments, error: problem.error };
   }, [text, input, state, stops]);
   const segments = rendered.segments;
+  const color = str(state, "color");
+  const legacyOutput = tool === "text" && (out === "&" || out === "§");
+  const plainOutput = tool === "text" && out === "plain";
+  const supportsHex = (tool === "text" && out !== "vanilla") || capabilities(version).hex;
+  const previewSegments = plainOutput
+    ? [{ text: segments.map((segment) => segment.text).join("") }]
+    : legacyOutput
+      ? segments.map((segment) => segment.color?.startsWith("#")
+        ? { ...segment, color: nearestColor(segment.color)[0] }
+        : segment)
+      : segments;
   const result = rendered.error
     ? { error: rendered.error }
     : evaluate(() => {
@@ -797,14 +870,14 @@ function TextEditor({ state, update, tool, version }: EditorProps) {
   return (
     <EditorColumns>
       <Panel title="Text formatting">
-        <Field label="Input format">
+        <Field label="Color mode">
           <select
             value={input}
             onChange={(e) => update({ input: e.target.value })}
           >
-            <option value="plain">Plain text</option>
-            <option value="&">Legacy ampersand</option>
-            <option value="§">Legacy section sign</option>
+            <option value="plain">Single color</option>
+            <option value="&">Import text with &amp; codes</option>
+            <option value="§">Import text with § codes</option>
             <option value="gradient">Multicolor gradient</option>
           </select>
         </Field>
@@ -853,36 +926,31 @@ function TextEditor({ state, update, tool, version }: EditorProps) {
             </button>
           ))}
         </div>
-        <Field label="Default text color">
-          <select
-            value={str(state, "color")}
-            onChange={(e) => update({ color: e.target.value })}
-          >
-            <option value="">Unspecified</option>
-            {colors.map(([name]) => (
-              <option key={name} value={name}>
-                {label(name)}
-              </option>
-            ))}
-          </select>
-        </Field>
+        {input !== "gradient" && (
+          <>
+            <ColorPalette title="Text color" palette={colors} value={color} change={(color) => update({ color })} />
+            <button type="button" disabled={!color} onClick={() => update({ color: "" })}>
+              Clear text color
+            </button>
+            {supportsHex ? (
+              <HexColor title="Custom color" value={color} change={(color) => update({ color })} />
+            ) : (
+              <p className="note">Custom HEX colors require Java 1.16 or later for vanilla output.</p>
+            )}
+          </>
+        )}
         {input === "gradient" && (
           <div className="stops">
+            <p className="note">{supportsHex
+              ? "Pick a start and end color to blend across your message."
+              : "Vanilla gradients require Java 1.16 or later."}</p>
             {stops.map((stop, i) => (
               <div className="actions" key={i}>
-                <Field label={`Gradient color ${i + 1}`}>
-                  <input
-                    type="color"
-                    value={stop}
-                    onChange={(e) =>
-                      update({
-                        stops: stops.map((value, j) =>
-                          j === i ? e.target.value : value,
-                        ),
-                      })
-                    }
-                  />
-                </Field>
+                <HexColor
+                  title={`Gradient color ${i + 1}`}
+                  value={stop}
+                  change={(hex) => update({ stops: stops.map((value, j) => j === i ? hex : value) })}
+                />
                 <button
                   className="icon"
                   disabled={stops.length <= 2}
@@ -916,7 +984,7 @@ function TextEditor({ state, update, tool, version }: EditorProps) {
             "preview text-preview " + (tool === "title" ? "title-preview" : "")
           }
         >
-          <PreviewText segments={segments} />
+          <PreviewText segments={previewSegments} />
         </div>
         {Boolean(state.obfuscated) && (
           <p className="note">
@@ -940,7 +1008,7 @@ function TextEditor({ state, update, tool, version }: EditorProps) {
           </Field>
         )}
         {tool === "text" &&
-          (out === "&" || out === "§") &&
+          legacyOutput &&
           segments.some((segment) => segment.color?.startsWith("#")) && (
             <p className="note">
               Legacy output replaces HEX colors with their nearest Minecraft
@@ -1242,8 +1310,12 @@ function UtilityEditor({ state, update, tool, version }: EditorProps) {
   }
   if (tool === "color") {
     const value = str(state, "value", "#39d353");
+    const customHex = toHex(value);
+    const namedHex = colors.find(([name]) => name === value.trim().toLowerCase())?.[1];
+    const sourceHex = customHex || namedHex;
+    const match = sourceHex ? nearestColor(sourceHex) : null;
     const result = evaluate(() => {
-      const rgb = parseColor(value);
+      const rgb = parseColor(sourceHex ?? value);
       const [r, g, b] = rgb.map((c) => c / 255);
       const max = Math.max(r, g, b),
         min = Math.min(r, g, b),
@@ -1265,14 +1337,21 @@ function UtilityEditor({ state, update, tool, version }: EditorProps) {
     return (
       <div className="utility-grid">
         <Panel title="Source color">
+          <ColorPalette title="Minecraft text colors" palette={colors} value={value.trim().toLowerCase()} change={(value) => update({ value })} />
           {field("value", "HEX or Minecraft color name", "#39d353")}
           <Field label="Choose HEX color">
             <input
               type="color"
-              value={/^#[0-9a-f]{6}$/i.test(value) ? value : "#39d353"}
+              value={sourceHex ?? "#39d353"}
               onChange={(e) => update({ value: e.target.value })}
             />
           </Field>
+          {sourceHex && match && (
+            <div className="color-comparison">
+              <div><ColorSwatch hex={sourceHex} /> Your color · {sourceHex.toUpperCase()}</div>
+              <div><ColorSwatch hex={match[1]} /> Closest Minecraft color · {label(match[0])}</div>
+            </div>
+          )}
         </Panel>
         <Output result={result} name="color values" extension="txt" />
       </div>
