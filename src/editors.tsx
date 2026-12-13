@@ -1,4 +1,4 @@
-import { useMemo, useState, type CSSProperties, type ReactNode } from "react";
+import { useMemo, useState, type CSSProperties } from "react";
 import {
   ArrowDown,
   ArrowUp,
@@ -172,28 +172,6 @@ function registryPending(registryError: string) {
   return { error: registryError || "Loading the selected Java registry…" };
 }
 
-function EditorColumns({ children }: { children: ReactNode }) {
-  const [selected, setSelected] = useState(0);
-  return (
-    <div>
-      <div className="compact-editor-nav" role="group" aria-label="Editor pane">
-        {["Properties", "Preview", "Output"].map((title, index) => (
-          <button
-            key={title}
-            aria-pressed={selected === index}
-            onClick={() => setSelected(index)}
-          >
-            {title}
-          </button>
-        ))}
-      </div>
-      <div className={`editor-grid editor-pane-${selected + 1}`}>
-        {children}
-      </div>
-    </div>
-  );
-}
-
 function ItemEditor({
   state,
   update,
@@ -225,7 +203,7 @@ function ItemEditor({
     update({ [key]: value });
   const enchantments = config.enchantments;
   return (
-    <EditorColumns>
+    <div className="editor-grid">
       <Panel title="Item properties">
         <Field label="Item identifier">
           <input
@@ -492,7 +470,7 @@ function ItemEditor({
           }
         />
       </div>
-    </EditorColumns>
+    </div>
   );
 }
 
@@ -636,7 +614,7 @@ function BannerEditor({ state, update, version, registry }: EditorProps) {
   const dyeColor = (dye: string) =>
     dyes.find(([key]) => key === dye)?.[1] ?? "#ffffff";
   return (
-    <EditorColumns>
+    <div className="editor-grid">
       <Panel title="Banner layers">
         <ColorPalette title="Base dye" palette={dyes} value={config.base} change={(base) => update({ base })} />
         <p className="note">Minecraft banners use the 16 in-game dyes.</p>
@@ -798,7 +776,7 @@ function BannerEditor({ state, update, version, registry }: EditorProps) {
         </p>
       </Panel>
       <Output result={result} canDownload={atLeast(version, "1.12")} />
-    </EditorColumns>
+    </div>
   );
 }
 
@@ -818,7 +796,7 @@ function MotdEditor({ state, update }: EditorProps) {
   });
 
   return (
-    <EditorColumns>
+    <div className="editor-grid">
       <Panel title="Server message">
         <Field label="Server software">
           <select
@@ -851,7 +829,7 @@ function MotdEditor({ state, update }: EditorProps) {
         extension={format.extension}
         description={format.location}
       />
-    </EditorColumns>
+    </div>
   );
 }
 
@@ -922,7 +900,7 @@ function TextEditor({ state, update, tool, version }: EditorProps) {
         return segments.map((segment) => segment.text).join("");
       });
   return (
-    <EditorColumns>
+    <div className="editor-grid">
       <Panel title="Text formatting">
         <Field label="Color mode">
           <select
@@ -1078,7 +1056,7 @@ function TextEditor({ state, update, tool, version }: EditorProps) {
           tool === "text" ? (out === "vanilla" ? "json" : "txt") : "mcfunction"
         }
       />
-    </EditorColumns>
+    </div>
   );
 }
 

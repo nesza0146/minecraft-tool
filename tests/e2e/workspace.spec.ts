@@ -130,7 +130,7 @@ test("axe checks the workspace and item editor", async ({ page }) => {
 test.describe("touchscreen phone", () => {
   test.use({ viewport: { width: 320, height: 750 }, hasTouch: true, isMobile: true });
 
-  test("mobile editor panes keep configured state and version-block incompatible output", async ({
+  test("mobile item preview updates and incompatible output remains blocked", async ({
     page,
   }) => {
     await page.goto("/");
@@ -143,9 +143,7 @@ test.describe("touchscreen phone", () => {
     await expect(page.getByLabel("Minecraft Java version")).toHaveCSS("font-size", "16px");
     await page.getByLabel("Custom display name").fill("Pocket Blade");
     await page.getByLabel("Force enchantment glint").check();
-    await page.getByRole("button", { name: "Preview", exact: true }).tap();
     await expect(page.getByText("Pocket Blade", { exact: true })).toBeVisible();
-    await page.getByRole("button", { name: "Output", exact: true }).tap();
     await expect(
       page.getByLabel("Generated output", { exact: true }),
     ).toContainText("enchantment_glint_override=true");
@@ -165,6 +163,23 @@ test.describe("touchscreen phone", () => {
     ).toContainText("enchantment_glint_override=true");
   });
 
+  test("Text Studio shows the live preview below the form", async ({ page }) => {
+    await page.goto("/");
+    await page.getByRole("button", { name: "Open navigation" }).tap();
+    await page.getByRole("dialog", { name: "Navigation" })
+      .getByRole("button", { name: "Text Studio" }).tap();
+    await page.getByLabel("Message text").fill("Hello Fox Jumping Over");
+    await page.getByRole("button", { name: "Bold", exact: true }).tap();
+
+    const formatting = page.locator("section").filter({ has: page.getByRole("heading", { name: "Text formatting" }) });
+    const preview = page.locator("section").filter({ has: page.getByRole("heading", { name: "Message preview" }) });
+    await expect(preview.getByText("Hello Fox Jumping Over")).toHaveCSS("font-weight", "700");
+    const formBounds = await formatting.boundingBox();
+    const previewBounds = await preview.boundingBox();
+    expect(previewBounds!.y).toBeGreaterThanOrEqual(formBounds!.y + formBounds!.height);
+    await expect(page.getByLabel("Generated output", { exact: true })).toContainText("<bold>Hello Fox Jumping Over</bold>");
+  });
+
   test("MOTD preview and config follow the selected server software", async ({ page }) => {
     await page.goto("/");
     await page.getByRole("button", { name: "Open navigation" }).tap();
@@ -172,21 +187,15 @@ test.describe("touchscreen phone", () => {
       .getByRole("button", { name: "MOTD Generator" }).tap();
     await page.getByLabel("First line").fill("&#ff5555Polski serwer");
     await page.getByLabel("Second line (optional)").fill("Zapraszamy!");
-    await page.getByRole("button", { name: "Preview", exact: true }).tap();
     await expect(page.getByText("Polski serwer", { exact: true })).toHaveCSS("color", "rgb(255, 85, 85)");
-    await page.getByRole("button", { name: "Output", exact: true }).tap();
     const output = page.getByLabel("Generated output", { exact: true });
     await expect(output).toContainText("<#ff5555>Polski serwer</#ff5555>");
 
-    await page.getByRole("button", { name: "Properties", exact: true }).tap();
     await page.getByLabel("Server software").selectOption("java");
-    await page.getByRole("button", { name: "Output", exact: true }).tap();
     await expect(output).toHaveText(String.raw`motd=\u00a7cPolski serwer\u00a7r\nZapraszamy!`);
     await expect(page.getByText("Replace the motd setting in server.properties.")).toBeVisible();
 
-    await page.getByRole("button", { name: "Properties", exact: true }).tap();
     await page.getByLabel("Server software").selectOption("bungee");
-    await page.getByRole("button", { name: "Output", exact: true }).tap();
     await expect(output).toHaveText(String.raw`motd: "&cPolski serwer&r\nZapraszamy!"`);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
   });

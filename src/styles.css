@@ -1062,25 +1062,6 @@ dialog::backdrop {
     scroll-behavior: auto !important;
   }
 }
-.compact-editor-nav {
-  display: none;
-}
-@media (max-width: 585px) {
-  .compact-editor-nav {
-    display: flex;
-    gap: 7px;
-    margin-bottom: 12px;
-  }
-  .compact-editor-nav button {
-    flex: 1;
-  }
-  .editor-pane-1 > :not(:nth-child(1)),
-  .editor-pane-2 > :not(:nth-child(2)),
-  .editor-pane-3 > :not(:nth-child(3)) {
-    display: none;
-  }
-}
-
 /* Local Minecraft artwork */
 .minecraft-texture {
   display: inline-block;
