@@ -972,9 +972,6 @@ dialog::backdrop {
   .crumb > svg {
     display: none;
   }
-  .search-button {
-    min-width: 36px;
-  }
   .search-button span,
   .search-button kbd {
     position: absolute;
@@ -994,8 +991,8 @@ dialog::backdrop {
   .check {
     min-height: 44px;
   }
-  .version select {
-    min-height: 44px;
+  .version {
+    min-width: 0;
   }
   input:not([type="checkbox"]),
   select,
@@ -1003,6 +1000,8 @@ dialog::backdrop {
     font-size: 16px;
   }
   .version select {
+    min-height: 44px;
+    flex: 1;
     font-size: 16px;
   }
   .enchant {
