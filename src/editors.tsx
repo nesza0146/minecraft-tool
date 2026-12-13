@@ -53,6 +53,7 @@ import {
   type Result,
 } from "./ui";
 import { type State, type Tool } from "./workspace";
+import { generateMotd, motdTargets, type MotdTarget } from "./motd";
 
 export type EditorProps = {
   tool: Tool;
@@ -801,6 +802,59 @@ function BannerEditor({ state, update, version, registry }: EditorProps) {
   );
 }
 
+function MotdEditor({ state, update }: EditorProps) {
+  const selected = str(state, "serverType", "velocity");
+  const serverType = Object.hasOwn(motdTargets, selected)
+    ? selected as MotdTarget
+    : "velocity";
+  const firstLine = str(state, "firstLine", "&a&lMinecraft Server");
+  const secondLine = str(state, "secondLine", "&7Welcome to the server!");
+  const format = motdTargets[serverType];
+  let preview: Segment[][] = [];
+  const result = evaluate(() => {
+    const motd = generateMotd(firstLine, secondLine, serverType);
+    preview = motd.lines;
+    return motd.config;
+  });
+
+  return (
+    <EditorColumns>
+      <Panel title="Server message">
+        <Field label="Server software">
+          <select
+            value={serverType}
+            onChange={(event) => update({ serverType: event.target.value })}
+          >
+            {Object.entries(motdTargets).map(([id, target]) => (
+              <option key={id} value={id}>{target.label}</option>
+            ))}
+          </select>
+        </Field>
+        <TextField label="First line" value={firstLine} change={(value) => update({ firstLine: value })} />
+        <TextField label="Second line (optional)" value={secondLine} change={(value) => update({ secondLine: value })} />
+        <p className="note">
+          Use <code>&amp;a</code> for green, <code>&amp;l</code> for bold and <code>&amp;r</code> to reset.
+          HEX codes such as <code>&amp;#39d353</code> keep their color in Velocity and use the nearest Minecraft color in the legacy formats.
+        </p>
+      </Panel>
+      <Panel title="Server list preview">
+        <div className="preview text-preview motd-preview">
+          <strong>Minecraft Server</strong>
+          {preview.map((segments, index) => (
+            <div key={index}><PreviewText segments={segments} /></div>
+          ))}
+        </div>
+      </Panel>
+      <Output
+        result={result}
+        name="MOTD setting"
+        extension={format.extension}
+        description={format.location}
+      />
+    </EditorColumns>
+  );
+}
+
 function TextEditor({ state, update, tool, version }: EditorProps) {
   const text = str(state, "text", "Hello, Minecraft!");
   const input = str(state, "input", "plain");
@@ -1447,6 +1501,8 @@ export default function Editor(props: EditorProps) {
   switch (props.tool) {
     case "item":
       return <ItemEditor {...props} />;
+    case "motd":
+      return <MotdEditor {...props} />;
     case "banner":
       return <BannerEditor {...props} />;
     case "tellraw":

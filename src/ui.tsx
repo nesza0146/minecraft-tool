@@ -85,11 +85,13 @@ export function Output({
   name = "command",
   extension = "mcfunction",
   canDownload = true,
+  description,
 }: {
   result: Result;
   name?: string;
   extension?: string;
   canDownload?: boolean;
+  description?: string;
 }) {
   const [status, setStatus] = useState({ value: "", message: "" });
   const [wrap, setWrap] = useState(true);
@@ -134,6 +136,7 @@ export function Output({
       >
         {value || "Output appears here once the input is valid."}
       </pre>
+      {description && <p className="note">{description}</p>}
       <div className="output-count">
         {value.length.toLocaleString()} characters
       </div>

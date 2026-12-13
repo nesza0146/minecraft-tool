@@ -1,5 +1,6 @@
 export type Tool =
   | "item"
+  | "motd"
   | "banner"
   | "text"
   | "tellraw"
@@ -107,6 +108,7 @@ const fields: Record<Tool, { strings: string[]; booleans?: string[] }> = {
     ],
     booleans: ["unbreakable", "glint", "unsafe"],
   },
+  motd: { strings: ["firstLine", "secondLine", "serverType"] },
   banner: { strings: ["base", "target"] },
   text: {
     strings: ["text", "input", "output", "target", "operation", "color"],

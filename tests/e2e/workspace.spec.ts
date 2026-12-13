@@ -164,6 +164,32 @@ test.describe("touchscreen phone", () => {
       page.getByLabel("Generated output", { exact: true }),
     ).toContainText("enchantment_glint_override=true");
   });
+
+  test("MOTD preview and config follow the selected server software", async ({ page }) => {
+    await page.goto("/");
+    await page.getByRole("button", { name: "Open navigation" }).tap();
+    await page.getByRole("dialog", { name: "Navigation" })
+      .getByRole("button", { name: "MOTD Generator" }).tap();
+    await page.getByLabel("First line").fill("&#ff5555Polski serwer");
+    await page.getByLabel("Second line (optional)").fill("Zapraszamy!");
+    await page.getByRole("button", { name: "Preview", exact: true }).tap();
+    await expect(page.getByText("Polski serwer", { exact: true })).toHaveCSS("color", "rgb(255, 85, 85)");
+    await page.getByRole("button", { name: "Output", exact: true }).tap();
+    const output = page.getByLabel("Generated output", { exact: true });
+    await expect(output).toContainText("<#ff5555>Polski serwer</#ff5555>");
+
+    await page.getByRole("button", { name: "Properties", exact: true }).tap();
+    await page.getByLabel("Server software").selectOption("java");
+    await page.getByRole("button", { name: "Output", exact: true }).tap();
+    await expect(output).toHaveText(String.raw`motd=\u00a7cPolski serwer\u00a7r\nZapraszamy!`);
+    await expect(page.getByText("Replace the motd setting in server.properties.")).toBeVisible();
+
+    await page.getByRole("button", { name: "Properties", exact: true }).tap();
+    await page.getByLabel("Server software").selectOption("bungee");
+    await page.getByRole("button", { name: "Output", exact: true }).tap();
+    await expect(output).toHaveText(String.raw`motd: "&cPolski serwer&r\nZapraszamy!"`);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+  });
 });
 
 test("project files import into the matching editor and save a local copy", async ({

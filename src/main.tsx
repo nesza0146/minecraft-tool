@@ -35,6 +35,7 @@ import {
   Redo2,
   Save,
   Search,
+  Server,
   Settings2,
   ShieldCheck,
   Star,
@@ -79,6 +80,13 @@ const tools: ToolInfo[] = [
     group: "Generators",
     icon: Sword,
     description: "Build custom items with names, lore and enchantments.",
+  },
+  {
+    id: "motd",
+    title: "MOTD Generator",
+    group: "Generators",
+    icon: Server,
+    description: "Design a server-list message for Velocity, Java servers and BungeeCord.",
   },
   {
     id: "banner",
@@ -161,6 +169,7 @@ const tools: ToolInfo[] = [
 ];
 const toolTextures: Record<Tool, string> = {
   "item": "diamond_sword",
+  "motd": "paper",
   "banner": "white_wool",
   "text": "book",
   "tellraw": "paper",
