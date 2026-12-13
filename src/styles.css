@@ -953,6 +953,17 @@ dialog::backdrop {
   }
   .topbar {
     gap: 8px;
+    padding-top: max(8px, env(safe-area-inset-top));
+  }
+  .topbar,
+  main,
+  .statusbar {
+    padding-left: max(14px, env(safe-area-inset-left));
+    padding-right: max(14px, env(safe-area-inset-right));
+  }
+  .topbar button,
+  .topbar .icon {
+    min-width: 44px;
   }
   .crumb {
     margin-right: auto;
@@ -960,9 +971,6 @@ dialog::backdrop {
   .crumb > span,
   .crumb > svg {
     display: none;
-  }
-  .search-button {
-    min-width: 36px;
   }
   .search-button span,
   .search-button kbd {
@@ -983,17 +991,21 @@ dialog::backdrop {
   .check {
     min-height: 44px;
   }
-  .version select {
-    min-height: 40px;
+  .version {
+    min-width: 0;
   }
-  .topbar input,
-  .topbar select {
-    font-size: 12px;
-  }
-  .field input,
-  .field select,
-  .field textarea {
+  input:not([type="checkbox"]),
+  select,
+  textarea {
     font-size: 16px;
+  }
+  .version select {
+    min-height: 44px;
+    flex: 1;
+    font-size: 16px;
+  }
+  .enchant {
+    grid-template-columns: minmax(0, 1fr) 61px 44px;
   }
 }
 @media (max-width: 585px) {
@@ -1036,9 +1048,6 @@ dialog::backdrop {
   }
   .coordinate-fields {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .topbar {
-    padding-inline: max(10px, env(safe-area-inset-left));
   }
   .tool-list button {
     min-height: 54px;
@@ -1310,4 +1319,13 @@ button:not(.nav-item):not(.brand):not(.primary):not(.destructive):not(:disabled)
   display: flex;
   align-items: center;
   gap: 0.5rem;
+}
+
+@media (pointer: coarse) {
+  .color-palette-grid {
+    grid-template-columns: repeat(auto-fit, minmax(44px, 1fr));
+  }
+  .color-palette-grid button {
+    min-height: 44px;
+  }
 }

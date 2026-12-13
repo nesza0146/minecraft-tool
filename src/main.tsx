@@ -369,6 +369,10 @@ function App() {
     }
   }, [persist, version, recent, favorites, collapsed, highContrast]);
 
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [screen]);
+
   function changeScreen(next: Screen) {
     setScreen(next);
     setDrawer(false);

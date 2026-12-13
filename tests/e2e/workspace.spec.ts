@@ -55,7 +55,7 @@ test("banner layers, command conversion and text gradient", async ({
   await page.getByRole("button", { name: "Move layer 2 up" }).click();
   await expect(page.getByText("2 visible layers")).toBeVisible();
   await navigation.getByRole("button", { name: "Text Studio" }).click();
-  await page.getByLabel("Input format").selectOption("gradient");
+  await page.getByLabel("Color mode").selectOption("gradient");
   await expect(
     page.getByLabel("Generated output", { exact: true }),
   ).toContainText("<#39d353>");
@@ -127,34 +127,43 @@ test("axe checks the workspace and item editor", async ({ page }) => {
   expect((await check()).violations).toEqual([]);
 });
 
-test("mobile editor panes keep configured state and version-block incompatible output", async ({
-  page,
-}) => {
-  await page.setViewportSize({ width: 390, height: 750 });
-  await page.goto("/");
-  await page.getByRole("button", { name: "Open Item Generator" }).click();
-  await page.getByLabel("Custom display name").fill("Pocket Blade");
-  await page.getByLabel("Force enchantment glint").check();
-  await page.getByRole("button", { name: "Preview", exact: true }).click();
-  await expect(page.getByText("Pocket Blade", { exact: true })).toBeVisible();
-  await page.getByRole("button", { name: "Output", exact: true }).click();
-  await expect(
-    page.getByLabel("Generated output", { exact: true }),
-  ).toContainText("enchantment_glint_override=true");
-  await page.getByLabel("Minecraft Java version").selectOption("1.20.4");
-  await expect(
-    page.getByText(/glint override require Java 1.20.5/),
-  ).toBeVisible();
-  await expect(
-    page.getByRole("button", { name: "Copy command" }),
-  ).toBeDisabled();
-  await page.getByLabel("Minecraft Java version").selectOption("1.20.5");
-  await expect(
-    page.getByLabel("Generated output", { exact: true }),
-  ).toContainText("Pocket Blade");
-  await expect(
-    page.getByLabel("Generated output", { exact: true }),
-  ).toContainText("enchantment_glint_override=true");
+test.describe("touchscreen phone", () => {
+  test.use({ viewport: { width: 320, height: 750 }, hasTouch: true, isMobile: true });
+
+  test("mobile editor panes keep configured state and version-block incompatible output", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    await page.getByRole("button", { name: "Open navigation" }).tap();
+    await page
+      .getByRole("dialog", { name: "Navigation" })
+      .getByRole("button", { name: "Item Generator" })
+      .tap();
+    await expect(page.getByLabel("Custom display name")).toHaveCSS("font-size", "16px");
+    await expect(page.getByLabel("Minecraft Java version")).toHaveCSS("font-size", "16px");
+    await page.getByLabel("Custom display name").fill("Pocket Blade");
+    await page.getByLabel("Force enchantment glint").check();
+    await page.getByRole("button", { name: "Preview", exact: true }).tap();
+    await expect(page.getByText("Pocket Blade", { exact: true })).toBeVisible();
+    await page.getByRole("button", { name: "Output", exact: true }).tap();
+    await expect(
+      page.getByLabel("Generated output", { exact: true }),
+    ).toContainText("enchantment_glint_override=true");
+    await page.getByLabel("Minecraft Java version").selectOption("1.20.4");
+    await expect(
+      page.getByText(/glint override require Java 1.20.5/),
+    ).toBeVisible();
+    await expect(
+      page.getByRole("button", { name: "Copy command" }),
+    ).toBeDisabled();
+    await page.getByLabel("Minecraft Java version").selectOption("1.20.5");
+    await expect(
+      page.getByLabel("Generated output", { exact: true }),
+    ).toContainText("Pocket Blade");
+    await expect(
+      page.getByLabel("Generated output", { exact: true }),
+    ).toContainText("enchantment_glint_override=true");
+  });
 });
 
 test("project files import into the matching editor and save a local copy", async ({
