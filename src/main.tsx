@@ -40,7 +40,6 @@ import {
   ShieldCheck,
   Star,
   Sword,
-  Terminal,
   Type,
   Undo2,
   X,
@@ -72,6 +71,7 @@ type ToolInfo = {
   group: string;
   icon: LucideIcon;
   description: string;
+  advanced?: true;
 };
 const tools: ToolInfo[] = [
   {
@@ -104,6 +104,7 @@ const tools: ToolInfo[] = [
   },
   {
     id: "tellraw",
+    advanced: true,
     title: "Tellraw Studio",
     group: "Design studios",
     icon: MessageSquare,
@@ -111,6 +112,7 @@ const tools: ToolInfo[] = [
   },
   {
     id: "title",
+    advanced: true,
     title: "Title Studio",
     group: "Design studios",
     icon: Layers3,
@@ -118,6 +120,7 @@ const tools: ToolInfo[] = [
   },
   {
     id: "json",
+    advanced: true,
     title: "JSON Editor",
     group: "Data tools",
     icon: Braces,
@@ -125,6 +128,7 @@ const tools: ToolInfo[] = [
   },
   {
     id: "converter",
+    advanced: true,
     title: "Command Converter",
     group: "Utilities",
     icon: ArrowRight,
@@ -132,6 +136,7 @@ const tools: ToolInfo[] = [
   },
   {
     id: "validator",
+    advanced: true,
     title: "Command Validator",
     group: "Utilities",
     icon: ShieldCheck,
@@ -139,6 +144,7 @@ const tools: ToolInfo[] = [
   },
   {
     id: "registry",
+    advanced: true,
     title: "Registry Browser",
     group: "Utilities",
     icon: Layers3,
@@ -153,6 +159,7 @@ const tools: ToolInfo[] = [
   },
   {
     id: "color",
+    advanced: true,
     title: "Color Converter",
     group: "Utilities",
     icon: Palette,
@@ -160,6 +167,7 @@ const tools: ToolInfo[] = [
   },
   {
     id: "selector",
+    advanced: true,
     title: "Target Selector Builder",
     group: "Utilities",
     icon: Crosshair,
@@ -187,7 +195,8 @@ function ToolTexture({ tool, version, size = 18 }: { tool: Tool; version: string
   return <MinecraftTexture id={toolTextures[tool]} version={version} size={size} />;
 }
 
-const groups = [...new Set(tools.map((tool) => tool.group))];
+const playerTools = tools.filter((tool) => !tool.advanced);
+const advancedTools = tools.filter((tool) => tool.advanced);
 const toolInfo = (id: string) => tools.find((tool) => tool.id === id);
 const repo = "https://github.com/nesza0146/minecraft-tool";
 
@@ -657,6 +666,23 @@ function App() {
       <span>{title}</span>
     </button>
   );
+  const navigation = (
+    <>
+      {navButton("home", "Overview", House)}
+      {playerTools.map((entry) => navButton(entry.id, entry.title, entry.icon))}
+      <details className="advanced-nav" open={info?.advanced === true}>
+        <summary aria-label="Advanced tools" title="Advanced tools">
+          <Braces size={17} aria-hidden="true" />
+          <span>Advanced tools</span>
+        </summary>
+        {advancedTools.map((entry) => navButton(entry.id, entry.title, entry.icon))}
+      </details>
+      <div className="nav-group">
+        {navButton("projects", "Saved projects", FolderOpen)}
+        {navButton("settings", "Settings", Settings2)}
+      </div>
+    </>
+  );
   const projectRows = (entries: Project[]) =>
     entries.length ? (
       <div className="project-list">
@@ -729,22 +755,7 @@ function App() {
             CraftSyntax<small>JAVA EDITION TOOLKIT</small>
           </span>
         </button>
-        <nav>
-          {navButton("home", "Overview", House)}
-          {groups.map((group) => (
-            <div className="nav-group" key={group}>
-              <div className="nav-label">{group}</div>
-              {tools
-                .filter((entry) => entry.group === group)
-                .map((entry) => navButton(entry.id, entry.title, entry.icon))}
-            </div>
-          ))}
-          <div className="nav-group">
-            <div className="nav-label">Workspace</div>
-            {navButton("projects", "Saved projects", FolderOpen)}
-            {navButton("settings", "Settings", Settings2)}
-          </div>
-        </nav>
+        <nav>{navigation}</nav>
         <div className="sidebar-bottom">
           <span>
             <span className="local-dot" /> Local workspace
@@ -821,16 +832,7 @@ function App() {
           {screen === "home" && (
             <>
               <div className="page-heading">
-                <div>
-                  <div className="breadcrumb-label">
-                    <Terminal size={14} /> CREATOR WORKSPACE
-                  </div>
-                  <h1>Workspace overview</h1>
-                  <p>Open a Minecraft tool or pick up a saved project.</p>
-                </div>
-                <button onClick={openSearch}>
-                  <Search size={16} /> Find a tool
-                </button>
+                <h1>Workspace overview</h1>
               </div>
               <section className="launch">
                 <div className="launch-icon">
@@ -850,87 +852,46 @@ function App() {
                   Open Item Generator <ArrowRight size={17} />
                 </button>
               </section>
-              <div className="overview-columns">
-                <Panel title="Create & edit">
+              <div className="lower">
+                <Panel title="Minecraft tools">
                   <div className="tool-list">
-                    {tools
-                      .filter(
-                        (entry) =>
-                          entry.group !== "Utilities" && entry.id !== "item",
-                      )
-                      .map((entry) => (
-                        <button
-                          key={entry.id}
-                          onClick={() => changeScreen(entry.id)}
-                        >
-                          <span className="tool-icon">
-                            <ToolTexture tool={entry.id} version={version} size={22} />
-                          </span>
-                          <span>
-                            <strong>{entry.title}</strong>
-                            <small>{entry.description}</small>
-                          </span>
-                          <ArrowUpRight size={16} />
-                        </button>
-                      ))}
-                  </div>
-                </Panel>
-                <Panel title="Command utilities">
-                  <div className="tool-list">
-                    {tools
-                      .filter((entry) => entry.group === "Utilities")
-                      .map((entry) => (
-                        <button
-                          key={entry.id}
-                          onClick={() => changeScreen(entry.id)}
-                        >
-                          <span className="tool-icon">
-                            <ToolTexture tool={entry.id} version={version} size={22} />
-                          </span>
-                          <span>
-                            <strong>{entry.title}</strong>
-                            <small>{entry.description}</small>
-                          </span>
-                          <ArrowUpRight size={16} />
-                        </button>
-                      ))}
+                    {playerTools.filter((entry) => entry.id !== "item").map((entry) => (
+                      <button key={entry.id} onClick={() => changeScreen(entry.id)}>
+                        <span className="tool-icon">
+                          <ToolTexture tool={entry.id} version={version} size={22} />
+                        </span>
+                        <span>
+                          <strong>{entry.title}</strong>
+                          <small>{entry.description}</small>
+                        </span>
+                        <ArrowUpRight size={16} />
+                      </button>
+                    ))}
                   </div>
                 </Panel>
               </div>
-              <div className="overview-columns lower">
-                <Panel title="Recent and favorite tools">
-                  {recent.length || favorites.length ? (
-                    <div className="actions">
-                      {[...new Set([...favorites, ...recent])].map((id) => {
-                        const entry = toolInfo(id);
-                        return (
-                          entry && (
+              {(recent.length > 0 || favorites.length > 0 || saved.length > 0) && (
+                <div className="overview-columns lower">
+                  {(recent.length > 0 || favorites.length > 0) && (
+                    <Panel title="Recent and favorite tools">
+                      <div className="actions">
+                        {[...new Set([...favorites, ...recent])].map((id) => {
+                          const entry = toolInfo(id);
+                          return entry && (
                             <button key={id} onClick={() => changeScreen(id)}>
-                              {favorites.includes(id) ? (
-                                <Star size={15} />
-                              ) : (
-                                <History size={15} />
-                              )}{" "}
+                              {favorites.includes(id) ? <Star size={15} /> : <History size={15} />}
                               {entry.title}
                             </button>
-                          )
-                        );
-                      })}
-                    </div>
-                  ) : (
-                    <div className="empty">
-                      <History size={23} />
-                      <div>
-                        <strong>No recent tools</strong>
-                        <p>Tools you open or favorite appear here.</p>
+                          );
+                        })}
                       </div>
-                    </div>
+                    </Panel>
                   )}
-                </Panel>
-                <Panel title="Saved projects">
-                  {projectRows(saved.slice(0, 4))}
-                </Panel>
-              </div>
+                  {saved.length > 0 && (
+                    <Panel title="Saved projects">{projectRows(saved.slice(0, 4))}</Panel>
+                  )}
+                </div>
+              )}
             </>
           )}
           {info && (
@@ -1123,12 +1084,7 @@ function App() {
       </div>
       {drawer && (
         <Dialog label="Navigation" close={() => setDrawer(false)}>
-          <nav className="drawer-nav">
-            {navButton("home", "Overview", House)}
-            {tools.map((entry) => navButton(entry.id, entry.title, entry.icon))}
-            {navButton("projects", "Saved projects", FolderOpen)}
-            {navButton("settings", "Settings", Settings2)}
-          </nav>
+          <nav className="drawer-nav">{navigation}</nav>
         </Dialog>
       )}
       {dialog === "search" && (

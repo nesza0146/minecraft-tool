@@ -59,6 +59,9 @@ test("banner layers, command conversion and text gradient", async ({
   await expect(
     page.getByLabel("Generated output", { exact: true }),
   ).toContainText("<#39d353>");
+  const converter = navigation.getByRole("button", { name: "Command Converter" });
+  await expect(converter).toBeHidden();
+  await navigation.getByText("Advanced tools", { exact: true }).click();
   await navigation.getByRole("button", { name: "Command Converter" }).click();
   await page
     .getByLabel("Minecraft command")
@@ -161,6 +164,21 @@ test.describe("touchscreen phone", () => {
     await expect(
       page.getByLabel("Generated output", { exact: true }),
     ).toContainText("enchantment_glint_override=true");
+  });
+
+  test("advanced tools stay out of the landing page and open from the mobile menu", async ({ page }) => {
+    await page.goto("/");
+    const home = page.getByRole("main");
+    await expect(home.getByRole("button", { name: /Coordinate Calculator/ })).toBeVisible();
+    await expect(home.getByRole("button", { name: /JSON Editor/ })).toHaveCount(0);
+    await expect(home.getByRole("heading", { name: "Saved projects" })).toHaveCount(0);
+
+    await page.getByRole("button", { name: "Open navigation" }).tap();
+    const navigation = page.getByRole("dialog", { name: "Navigation" });
+    await expect(navigation.getByRole("button", { name: "JSON Editor" })).toBeHidden();
+    await navigation.getByText("Advanced tools", { exact: true }).tap();
+    await navigation.getByRole("button", { name: "JSON Editor" }).tap();
+    await expect(page.getByRole("heading", { name: "JSON Editor" })).toBeVisible();
   });
 
   test("Text Studio shows the live preview below the form", async ({ page }) => {

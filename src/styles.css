@@ -220,12 +220,28 @@ button[aria-pressed="true"] {
 .nav-group {
   margin-top: 16px;
 }
-.nav-label {
-  font: 700 10px var(--mono);
-  text-transform: uppercase;
-  letter-spacing: 0.115em;
-  color: var(--muted);
-  margin: 0 0 6px 9px;
+.advanced-nav {
+  margin-top: 8px;
+  padding-top: 8px;
+}
+.advanced-nav summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 34px;
+  padding: 7px 9px;
+  color: var(--secondary);
+  font-size: 13px;
+}
+.advanced-nav summary::after {
+  content: "▸";
+  margin-left: auto;
+}
+.advanced-nav[open] summary::after {
+  content: "▾";
+}
+.drawer-nav .advanced-nav summary {
+  min-height: 44px;
 }
 .sidebar-bottom {
   display: flex;
@@ -249,11 +265,13 @@ button[aria-pressed="true"] {
 }
 .compact .sidebar .brand > span:nth-child(2),
 .compact .sidebar .nav-item span,
-.compact .sidebar .nav-label,
+.compact .sidebar .advanced-nav summary span,
+.compact .sidebar .advanced-nav summary::after,
 .compact .sidebar-bottom > span {
   display: none;
 }
 .compact .sidebar .nav-item,
+.compact .sidebar .advanced-nav summary,
 .compact .sidebar-bottom {
   justify-content: center;
 }
